@@ -23,7 +23,7 @@ class TradingTest extends TestCase
     private function makeAccount(array $data = []): int
     {
         $this->post(route('trading.accounts.store'), [
-            'name' => 'Funding 50K', 'start_balance' => 5000000, 'balance' => 4652289, 'target_percent' => 12, ...$data,
+            'name' => 'Funding 50K', 'start_balance' => 5000000, 'balance' => 4652289, 'target_percent' => 12, 'max_drawdown_percent' => 12, ...$data,
         ])->assertSessionHasNoErrors();
 
         return $this->user->tradingAccounts()->latest('id')->value('id');
@@ -48,6 +48,7 @@ class TradingTest extends TestCase
             ->where('tradingAccounts.0.start_balance', 5000000)
             ->where('tradingAccounts.0.balance', 4652289 - 4550 + 10025)
             ->where('tradingAccounts.0.target_percent', 12)
+            ->where('tradingAccounts.0.max_drawdown_percent', 12)
             ->has('trades', 2)
             ->where('trades.1.pair', 'XAUUSD')
         );
@@ -82,6 +83,20 @@ class TradingTest extends TestCase
         $this->assertSame(-11000, $adjustment->pnl);
         $this->assertSame(4690000, $this->user->tradingAccounts()->first()->balance());
         $this->put(route('trading.trades.update', $adjustment), $this->trade($id))->assertNotFound();
+    }
+
+    public function test_batas_persen_bisa_diubah_dan_dikosongkan(): void
+    {
+        $id = $this->makeAccount();
+        $payload = ['name' => 'Funding 50K', 'start_balance' => 5000000, 'balance' => 4652289];
+
+        $this->put(route('trading.accounts.update', $id), [...$payload, 'target_percent' => 8.5, 'max_drawdown_percent' => 10])->assertSessionHasNoErrors();
+        $account = $this->user->tradingAccounts()->first();
+        $this->assertSame([8.5, 10.0], [$account->target_percent, $account->max_drawdown_percent]);
+
+        $this->put(route('trading.accounts.update', $id), [...$payload, 'target_percent' => null, 'max_drawdown_percent' => null])->assertSessionHasNoErrors();
+        $this->assertNull($account->fresh()->max_drawdown_percent);
+        $this->put(route('trading.accounts.update', $id), [...$payload, 'max_drawdown_percent' => 101])->assertSessionHasErrors('max_drawdown_percent');
     }
 
     public function test_trading_tidak_masuk_total_saldo_rupiah(): void

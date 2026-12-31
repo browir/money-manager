@@ -23,6 +23,7 @@ class TradingAccountController extends Controller
                     'start_balance' => $a->start_balance,
                     'opening_balance' => $a->opening_balance,
                     'target_percent' => $a->target_percent,
+                    'max_drawdown_percent' => $a->max_drawdown_percent,
                     'balance' => $a->opening_balance + (int) $a->trades_sum_pnl,
                 ]),
             'trades' => $user->trades()->orderByDesc('traded_on')->orderByDesc('id')->get()->map->toListItem(),
@@ -87,11 +88,13 @@ class TradingAccountController extends Controller
             'start_balance' => ['required', 'integer', 'between:1,'.Trade::MAX],
             'balance' => ['required', 'integer', 'between:-'.Trade::MAX.','.Trade::MAX],
             'target_percent' => ['nullable', 'numeric', 'gt:0', 'max:999'],
+            'max_drawdown_percent' => ['nullable', 'numeric', 'gt:0', 'max:100'],
         ], [
             'name.required' => 'Nama akun wajib diisi.',
             'start_balance.*' => 'Isi balance awal akun.',
             'balance.*' => 'Isi saldo saat ini.',
             'target_percent.*' => 'Target berupa angka persen, misal 12.',
+            'max_drawdown_percent.*' => 'Isi persen antara 0 dan 100, misal 12.',
         ]);
     }
 }

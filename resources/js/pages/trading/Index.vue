@@ -94,7 +94,7 @@ const add = () => tradeSheet.value.open({ accountId: account.value.id, day: day.
         <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <div class="contents lg:flex lg:flex-col lg:gap-5">
                 <Discipline :days="discipline" class="max-lg:order-1" />
-                <Milestones v-if="account.target_percent" :account="account" class="max-lg:order-2" />
+                <Milestones v-if="account.target_percent || account.max_drawdown_percent" :account="account" class="max-lg:order-2" @edit="accountSheet.open(account)" />
             </div>
             <div class="contents lg:flex lg:flex-col lg:gap-5">
                 <PnlCalendar v-model:month="month" v-model:selected="day" :trades="accountTrades" :days="discipline" class="max-lg:order-3" />

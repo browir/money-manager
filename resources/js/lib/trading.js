@@ -22,27 +22,43 @@ export function streaks(days, today) {
     return { current, best };
 }
 
-/** Progres ke target. Semua nominal dalam sen. */
-export function progress(account) {
-    const { start_balance: start, balance, target_percent: pct } = account;
-    const gain = balance - start;
-    const goal = pct ? Math.round((start * pct) / 100) : null;
-    const drawdown = Math.max(0, -gain);
-    const base = { gain, goal, drawdown, drawdownPct: (drawdown / start) * 100 };
-    if (!goal) return { ...base, steps: [] };
+/** Persen dari balance awal -> nominal (sen). null bila persen kosong. */
+export const percentOf = (start, percent) => (start && percent ? Math.round((start * percent) / 100) : null);
 
-    const steps = [
-        { label: 'Balik modal', at: start },
-        ...[25, 50, 75].map((p) => ({ label: `${p}%`, at: start + Math.round((goal * p) / 100) })),
-        { label: 'Target', at: start + goal },
-    ].map((s) => ({ ...s, done: balance >= s.at }));
+/** Posisi akun terhadap target dan batas drawdown. Semua nominal dalam sen. */
+export function progress(account) {
+    const { start_balance: start, balance } = account;
+    const gain = balance - start;
+    const goal = percentOf(start, account.target_percent);
+    const limit = percentOf(start, account.max_drawdown_percent);
+    const drawdown = Math.max(0, -gain);
+
+    const steps = goal
+        ? [
+              { label: 'Balik modal', at: start },
+              ...[25, 50, 75].map((p) => ({ label: `${p}%`, at: start + Math.round((goal * p) / 100) })),
+              { label: 'Target', at: start + goal },
+          ].map((s) => ({ ...s, done: balance >= s.at }))
+        : [];
+
+    // Batang: kiri = batas drawdown, kanan = target. Tanpa salah satunya, sisi itu selebar sisi lain.
+    const below = limit ?? Math.max(goal ?? 0, drawdown);
+    const above = goal ?? Math.max(limit ?? 0, gain);
+    const showBelow = limit !== null || gain < 0;
+    const span = (showBelow ? below : 0) + above || 1;
+    const zero = showBelow ? (below / span) * 100 : 0;
+    const at = Math.min(100, Math.max(0, zero + (gain / span) * 100));
 
     return {
-        ...base,
+        gain,
+        goal,
+        limit,
+        drawdown,
         steps,
         next: steps.find((s) => !s.done) ?? null,
-        left: Math.max(0, start + goal - balance),
-        percent: Math.min(100, Math.max(0, (gain / goal) * 100)),
+        room: limit === null ? null : limit - drawdown, // sisa ruang sebelum batas; <= 0 = terlewati
+        used: limit ? (drawdown / limit) * 100 : 0,
+        bar: { zero, left: Math.min(zero, at), width: Math.abs(at - zero) },
     };
 }
 

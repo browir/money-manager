@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Akun trading. Semua nominal dalam sen USD. */
 class TradingAccount extends Model
 {
-    protected $fillable = ['name', 'start_balance', 'opening_balance', 'target_percent'];
+    protected $fillable = ['name', 'start_balance', 'opening_balance', 'target_percent', 'max_drawdown_percent'];
 
     protected function casts(): array
     {
@@ -17,6 +17,7 @@ class TradingAccount extends Model
             'start_balance' => 'integer',
             'opening_balance' => 'integer',
             'target_percent' => 'float',
+            'max_drawdown_percent' => 'float',
         ];
     }
 
