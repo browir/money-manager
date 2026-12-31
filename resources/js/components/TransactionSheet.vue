@@ -430,7 +430,8 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
                         :stroke-width="2"
                     />
                     <span class="max-w-32 truncate text-[13px] font-medium">{{ s.note }}</span>
-                    <Money :value="s.amount" compact class="text-[13px] text-muted tnum" />
+                    <!-- Harga kebiasaan, bukan saldo: tetap tampil walau mode privasi aktif. -->
+                    <Money :value="s.amount" compact reveal class="text-[13px] text-muted tnum" />
                 </button>
             </div>
         </section>
