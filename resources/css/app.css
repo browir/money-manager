@@ -235,7 +235,7 @@
         @apply text-neg hover:bg-sunken;
     }
     .icon-btn {
-        @apply inline-flex size-9 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-sunken hover:text-ink active:scale-95;
+        @apply inline-flex size-9 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-sunken hover:text-ink active:scale-95 touch:min-h-11 touch:min-w-11;
     }
 
     .field {
@@ -250,6 +250,12 @@
 
     .chip {
         @apply inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm whitespace-nowrap text-ink-2 transition-[background-color,border-color,color] duration-150 hover:border-line-strong hover:text-ink;
+    }
+    /* Sasaran ketuk nyaman di layar sentuh. */
+    @media (pointer: coarse) {
+        .chip {
+            @apply h-10;
+        }
     }
     .chip[aria-pressed='true'] {
         @apply border-accent bg-accent text-accent-fg;

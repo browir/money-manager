@@ -72,7 +72,7 @@ const body = () => text().replace(/^[^\d•]*/, '');
     <span class="amount whitespace-nowrap" :aria-label="hidden ? 'Nominal disembunyikan' : undefined">
         <Transition name="amount-swap" mode="out-in">
             <span v-if="splitCurrency" :key="hidden ? 'mask' : 'value'" :class="hidden && 'amount-mask'"
-                ><span class="mr-[0.18em] align-[0.42em] text-[0.42em] font-medium tracking-normal text-muted">{{ head() }}</span
+                ><span class="mr-[0.18em] align-[0.42em] text-[0.42em] font-medium tracking-normal text-(--hero-muted)">{{ head() }}</span
                 ><span :class="hidden && 'align-[0.1em] text-[0.62em] tracking-[0.14em]'">{{ body() }}</span></span
             >
             <span v-else :key="hidden ? 'mask' : 'value'" :class="hidden && 'amount-mask'">{{ text() }}</span>

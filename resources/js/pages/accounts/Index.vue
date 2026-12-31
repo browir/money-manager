@@ -114,30 +114,30 @@ function destroy() {
         </div>
     </section>
 
-    <TransitionGroup tag="ul" name="list" class="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <TransitionGroup tag="ul" name="list" class="relative grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="account in activeAccounts" :key="account.id">
             <button
                 type="button"
-                class="card card-hover relative isolate flex w-full flex-col gap-7 overflow-hidden p-4 text-left md:p-5"
+                class="card card-hover relative isolate flex w-full items-center gap-3 overflow-hidden px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-7 md:p-5"
                 :style="{ background: `linear-gradient(150deg, ${tint(account.color, 16)}, ${tint(account.color, 3)} 60%), var(--surface)` }"
                 @click="edit(account)"
             >
-                <span class="absolute -top-12 -right-12 -z-10 size-32 rounded-full" :style="{ background: tint(account.color, 14) }" aria-hidden="true" />
-                <span class="flex w-full items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded-full bg-surface/85 shadow-card">
+                <span class="absolute -top-12 -right-12 -z-10 size-32 rounded-full max-sm:hidden" :style="{ background: tint(account.color, 14) }" aria-hidden="true" />
+                <span class="flex min-w-0 flex-1 items-center gap-3 sm:w-full sm:flex-none">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-surface/85 shadow-card">
                         <component :is="accountIcon(account.type)" class="size-[18px]" :style="{ color: color(account.color) }" :stroke-width="2" />
                     </span>
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-[15px] font-semibold">{{ account.name }}</span>
+                        <span class="line-clamp-2 text-[15px] leading-tight font-semibold sm:line-clamp-1">{{ account.name }}</span>
                         <span class="block text-small text-muted">{{ ACCOUNT_TYPES[account.type]?.label }}</span>
                     </span>
                 </span>
-                <span>
-                    <span class="block text-small text-muted">Saldo</span>
+                <span class="shrink-0">
+                    <span class="block text-small text-muted max-sm:hidden">Saldo</span>
                     <Money
                         :value="account.balance"
                         animate
-                        class="text-[24px] font-semibold tracking-[-0.025em]"
+                        class="text-[17px] font-semibold tracking-[-0.02em] sm:text-[24px] sm:tracking-[-0.025em]"
                         :class="account.balance < 0 && 'text-neg'"
                     />
                 </span>

@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { useIntersectionObserver } from '@vueuse/core';
+import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import {
     ArrowDownLeft, ArrowDownRight, ArrowRightLeft, ArrowUpRight, Eye, EyeOff, Mic, Plus, Search, Siren, Sun,
 } from 'lucide-vue-next';
@@ -37,6 +37,7 @@ const page = usePage();
 const { activeAccounts, categories, netWorth } = useLedger();
 const hidden = usePrivacy();
 const peek = ref(false);
+const wide = useMediaQuery('(min-width: 768px)');
 
 /* ---- Sapaan ---- */
 const name = computed(() => page.props.auth.user?.name ?? '');
@@ -253,9 +254,12 @@ useShortcuts({
         </div>
     </section>
 
+    <!-- HP: yang perlu ditindak tampil paling dulu -->
+    <DueRecurring v-if="!wide && isCurrentMonth && due.length" :items="due" class="mb-6" />
+
     <!-- Kartu akun yang bisa digeser (HP) -->
-    <section class="mb-5 md:hidden">
-        <div class="mb-3 flex items-baseline justify-between">
+    <section class="mb-2 md:hidden">
+        <div class="mb-1 flex items-baseline justify-between">
             <h2 class="section-title">Akun</h2>
             <Link :href="route('accounts.index')" class="text-[13px] font-medium text-accent-text">Kelola</Link>
         </div>
@@ -266,7 +270,7 @@ useShortcuts({
                 v-for="account in activeAccounts"
                 :key="account.id"
                 :href="route('transactions.index', { account: account.id })"
-                class="relative isolate flex w-[46%] min-w-[156px] shrink-0 snap-start flex-col justify-between gap-6 overflow-hidden rounded-[20px] border border-line p-4 shadow-[0_6px_14px_-10px_rgb(0_0_0/0.22)] transition active:scale-[0.97]"
+                class="relative isolate flex w-[46%] min-w-[156px] shrink-0 snap-start flex-col justify-between gap-4 overflow-hidden rounded-[20px] border border-line p-3.5 shadow-[0_6px_14px_-10px_rgb(0_0_0/0.22)] transition active:scale-[0.97]"
                 :style="{ background: accountBg(account.color) }"
             >
                 <span class="absolute -top-10 -right-10 -z-10 size-28 rounded-full" :style="{ background: tint(account.color, 16) }" aria-hidden="true" />
@@ -298,10 +302,11 @@ useShortcuts({
 
     <div class="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="flex min-w-0 flex-col gap-6">
-            <DueRecurring v-if="isCurrentMonth && due.length" :items="due" />
+            <DueRecurring v-if="wide && isCurrentMonth && due.length" :items="due" />
 
+            <!-- Urutan di HP (max-md:order-*): hari ini, anggaran, transaksi terakhir, baru ringkasan bulan. -->
             <!-- Arus kas bulan ini -->
-            <section class="card p-4 md:p-5">
+            <section class="card p-4 max-md:order-4 md:p-5">
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="section-title">Arus kas</h2>
                     <MonthSwitcher :month="month" class="-mr-2" @change="changeMonth" />
@@ -364,7 +369,7 @@ useShortcuts({
             </section>
 
             <!-- Wawasan hari ini -->
-            <div v-if="todayStat" class="-mt-2 flex items-center gap-3 rounded-2xl border border-accent/10 bg-accent-soft/70 px-4 py-3">
+            <div v-if="todayStat" class="flex items-center gap-3 rounded-2xl max-md:order-1 max-md:-mb-2 md:-mt-2 border border-accent/10 bg-accent-soft/70 px-4 py-3">
                 <span class="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-accent-text shadow-card">
                     <Sun class="size-4" :stroke-width="2" />
                 </span>
@@ -383,7 +388,7 @@ useShortcuts({
             </div>
 
             <!-- Anggaran -->
-            <section v-if="budget" class="card p-4 md:p-5">
+            <section v-if="budget" class="card p-4 max-md:order-2 md:p-5">
                 <div class="mb-3 flex items-baseline justify-between">
                     <h2 class="section-title">Anggaran</h2>
                     <Link :href="route('categories.index')" class="text-[13px] text-accent-text hover:underline">Atur</Link>
@@ -421,12 +426,12 @@ useShortcuts({
                 </p>
             </section>
 
-            <div class="card p-4 md:p-5">
+            <div class="card p-4 max-md:order-5 md:p-5">
                 <DailyChart :month="month" :daily="daily" />
             </div>
 
             <!-- Terakhir -->
-            <section>
+            <section class="max-md:order-3">
                 <div class="mb-2 flex items-baseline justify-between">
                     <h2 class="section-title">Terakhir</h2>
                     <Link

@@ -1,6 +1,7 @@
 <script setup>
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { ArrowRight, ArrowRightLeft, CalendarDays, Copy, Mic, Repeat, Trash2, X } from 'lucide-vue-next';
+import { useMediaQuery } from '@vueuse/core';
+import { ArrowRight, ArrowRightLeft, CalendarDays, Check, Copy, LayoutGrid, Mic, Repeat, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 import Keypad from '@/components/Keypad.vue';
@@ -64,6 +65,45 @@ const typeCategories = computed(() =>
         .sort((a, b) => a.urgent - b.urgent || (b.uses ?? 0) - (a.uses ?? 0)),
 );
 
+/* Layar sentuh: dua baris kategori tersering saja, sisanya dibuka lewat "Semua",
+   supaya tanggal & catatan tetap terlihat di atas keypad. */
+const touch = useMediaQuery('(pointer: coarse)');
+const COLLAPSED = 8; // 2 baris x 4 kolom, termasuk tombol "Semua"
+const showAllCategories = ref(false);
+const canCollapse = computed(() => touch.value && typeCategories.value.length > COLLAPSED);
+const visibleCategories = computed(() => {
+    if (!canCollapse.value || showAllCategories.value) return typeCategories.value;
+    const top = typeCategories.value.slice(0, COLLAPSED - 1);
+    const picked = categoryById.value[form.category_id];
+    // Pilihan di luar yang teratas tetap terlihat.
+    return picked && !top.includes(picked) && typeCategories.value.includes(picked) ? [...top.slice(0, -1), picked] : top;
+});
+
+function pickCategory(id) {
+    form.category_id = form.category_id === id ? null : id;
+    showAllCategories.value = false;
+}
+
+/* ---- Catat lagi: transaksi yang berulang kali dicatat, sekali ketuk terisi semua ---- */
+const repeats = computed(() => {
+    if (editing.value || form.type === 'transfer' || form.note || form.category_id || expr.value) return [];
+    return noteSuggestions.value.filter((s) => s.type === form.type && s.uses > 1 && s.amount > 0).slice(0, 6);
+});
+
+function repeat(s) {
+    navigator.vibrate?.(4);
+    form.note = s.note;
+    form.category_id = categoryById.value[s.category_id] ? s.category_id : null;
+    if (activeAccounts.value.some((a) => a.id === s.account_id)) form.account_id = s.account_id;
+    expr.value = String(s.amount);
+    showAllCategories.value = false;
+    form.clearErrors();
+}
+
+/* Saat menulis catatan, keyboard HP sudah memakan setengah layar: sembunyikan keypad angka. */
+const noteFocused = ref(false);
+const selectedAccount = computed(() => accountById.value[form.account_id]);
+
 /* ---- Saran catatan dari riwayat ---- */
 const suggestions = computed(() => {
     if (form.type === 'transfer') return [];
@@ -114,6 +154,8 @@ function reset() {
     const t = state.transaction;
     form.clearErrors();
     showCalendar.value = false;
+    showAllCategories.value = false;
+    noteFocused.value = false;
     if (t) {
         form.type = t.type;
         form.account_id = t.account_id;
@@ -286,7 +328,7 @@ function setDate(iso) {
     showCalendar.value = false;
 }
 
-const isCustomDate = computed(() => ![today(), addDays(today(), -1)].includes(form.occurred_on));
+const quickDates = computed(() => [0, -1, -2].map((n) => addDays(today(), n)));
 const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' })[form.type] ?? 'text-ink');
 </script>
 
@@ -335,9 +377,6 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
                 >
                     <Trash2 class="size-[18px]" />
                 </button>
-                <button type="button" class="icon-btn -mr-2 hidden md:inline-flex" aria-label="Tutup" @click="closeQuickAdd">
-                    <X class="size-[18px]" />
-                </button>
             </div>
         </template>
 
@@ -347,7 +386,7 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
             tabindex="0"
             role="textbox"
             aria-label="Nominal"
-            class="group relative -mx-2 mb-4 rounded-2xl px-2 pt-3 pb-4 outline-none"
+            class="group relative -mx-2 mb-3 rounded-2xl px-2 pt-1 pb-1 outline-none pointer:mb-4 pointer:pt-3 pointer:pb-4"
             :class="shake && 'animate-[shake_0.36s]'"
             @keydown="onAmountKey"
             @focus="amountFocused = true"
@@ -356,6 +395,7 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
             <p class="h-5 truncate text-sm text-muted tnum">
                 <span v-if="hasOperator(expr)">{{ formatExpr(expr) }} =</span>
                 <span v-else-if="editing" class="text-muted">{{ dayLabel(editing.occurred_on) }}</span>
+                <span v-else-if="selectedAccount">Saldo {{ selectedAccount.name }} <Money :value="selectedAccount.balance" /></span>
             </p>
             <p class="flex items-baseline gap-1.5 font-semibold tracking-[-0.03em]" :class="amountTone">
                 <span class="text-xl font-medium text-muted">Rp</span>
@@ -372,9 +412,33 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
             </p>
         </div>
 
+        <!-- Catat lagi -->
+        <section v-if="repeats.length" class="mb-3">
+            <h3 class="eyebrow mb-1.5">Sering dicatat</h3>
+            <div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+                <button
+                    v-for="s in repeats"
+                    :key="s.note + s.category_id"
+                    type="button"
+                    class="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl bg-accent-soft px-3 text-left transition active:scale-[0.97]"
+                    @click="repeat(s)"
+                >
+                    <component
+                        :is="categoryIcon(categoryById[s.category_id]?.icon)"
+                        class="size-4 shrink-0"
+                        :style="{ color: color(categoryById[s.category_id]?.color ?? 'slate') }"
+                        :stroke-width="2"
+                    />
+                    <span class="max-w-32 truncate text-[13px] font-medium">{{ s.note }}</span>
+                    <Money :value="s.amount" compact class="text-[13px] text-muted tnum" />
+                </button>
+            </div>
+        </section>
+
         <!-- Akun -->
-        <section class="mb-5">
-            <h3 class="eyebrow mb-2">{{ form.type === 'transfer' ? 'Dari akun' : 'Akun' }}</h3>
+        <section class="mb-3 pointer:mb-5">
+            <!-- HP: judul yang sudah jelas dari isinya disembunyikan agar catatan muat di atas keypad. -->
+            <h3 class="eyebrow mb-2" :class="form.type !== 'transfer' && 'touch:sr-only'">{{ form.type === 'transfer' ? 'Dari akun' : 'Akun' }}</h3>
             <div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
                 <button
                     v-for="account in activeAccounts"
@@ -410,28 +474,30 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
         </section>
 
         <!-- Kategori -->
-        <section v-else class="mb-5">
-            <h3 class="eyebrow mb-2">Kategori</h3>
-            <div class="flex flex-wrap gap-2">
+        <section v-else class="mb-2 pointer:mb-5">
+            <h3 class="eyebrow mb-2 touch:sr-only">Kategori</h3>
+            <div class="-mx-1 grid grid-cols-4 gap-1">
                 <button
-                    v-for="category in typeCategories"
+                    v-for="category in visibleCategories"
                     :key="category.id"
                     type="button"
-                    class="chip pl-1.5 transition-[background-color,border-color,color,box-shadow]"
+                    class="cat"
+                    :aria-pressed="form.category_id === category.id"
                     :style="
                         form.category_id === category.id
-                            ? { background: tint(category.color, 16), borderColor: color(category.color), color: 'var(--ink)' }
+                            ? { background: tint(category.color, 16), boxShadow: `inset 0 0 0 1.5px ${color(category.color)}`, color: 'var(--ink)' }
                             : undefined
                     "
-                    @click="form.category_id = form.category_id === category.id ? null : category.id"
+                    @click="pickCategory(category.id)"
                 >
-                    <span
-                        class="inline-flex size-6 items-center justify-center rounded-full"
-                        :style="{ background: tint(category.color, 18), color: color(category.color) }"
-                    >
-                        <component :is="categoryIcon(category.icon)" class="size-3.5" :stroke-width="2" />
+                    <span class="cat-icon" :style="{ background: tint(category.color, 18), color: color(category.color) }">
+                        <component :is="categoryIcon(category.icon)" class="size-[18px]" :stroke-width="2" />
                     </span>
-                    {{ category.name }}
+                    <span class="line-clamp-2">{{ category.name }}</span>
+                </button>
+                <button v-if="canCollapse && !showAllCategories" type="button" class="cat" aria-expanded="false" @click="showAllCategories = true">
+                    <span class="cat-icon bg-sunken text-ink-2"><LayoutGrid class="size-[18px]" :stroke-width="1.9" /></span>
+                    <span>Semua</span>
                 </button>
             </div>
             <p v-if="budgetHint" class="mt-2 text-small" :class="budgetHint.over ? 'text-neg' : 'text-muted'">
@@ -441,67 +507,84 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
             </p>
         </section>
 
-        <!-- Tanggal -->
-        <section class="mb-5">
-            <h3 class="eyebrow mb-2">Tanggal</h3>
+        <!-- Tanggal & catatan: satu baris -->
+        <section class="mb-3">
             <div class="flex gap-2">
-                <button type="button" class="chip" :aria-pressed="form.occurred_on === today()" @click="setDate(today())">
-                    Hari ini
-                </button>
                 <button
                     type="button"
-                    class="chip"
-                    :aria-pressed="form.occurred_on === addDays(today(), -1)"
-                    @click="setDate(addDays(today(), -1))"
-                >
-                    Kemarin
-                </button>
-                <button
-                    type="button"
-                    class="chip"
-                    :aria-pressed="isCustomDate || showCalendar"
+                    class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium whitespace-nowrap transition-colors"
+                    :class="showCalendar || form.occurred_on !== today() ? 'border-accent-text bg-accent-soft text-accent-text' : 'border-line text-ink-2'"
                     :aria-expanded="showCalendar"
+                    :aria-label="`Tanggal: ${dayLabel(form.occurred_on)}`"
                     @click="showCalendar = !showCalendar"
                 >
                     <CalendarDays class="size-4" :stroke-width="1.9" />
-                    {{ isCustomDate ? dayLabel(form.occurred_on) : 'Pilih' }}
+                    {{ dayLabel(form.occurred_on) }}
                 </button>
+                <input
+                    v-model="form.note"
+                    type="text"
+                    maxlength="160"
+                    class="field min-w-0 flex-1"
+                    placeholder="Catatan"
+                    aria-label="Catatan"
+                    enterkeyhint="done"
+                    @focus="noteFocused = true"
+                    @blur="noteFocused = false"
+                    @keydown.enter.prevent="submit"
+                />
             </div>
+
             <Transition name="calendar">
                 <div v-if="showCalendar" ref="calendarEl">
-                    <CalendarPicker v-model="form.occurred_on" class="mt-3" @picked="showCalendar = false" />
+                    <div class="pt-3">
+                        <div class="mb-2 flex gap-2">
+                            <button
+                                v-for="iso in quickDates"
+                                :key="iso"
+                                type="button"
+                                class="chip"
+                                :aria-pressed="form.occurred_on === iso"
+                                @click="setDate(iso)"
+                            >
+                                {{ dayLabel(iso) }}
+                            </button>
+                        </div>
+                        <CalendarPicker v-model="form.occurred_on" @picked="showCalendar = false" />
+                    </div>
                 </div>
             </Transition>
-            <p v-if="form.errors.occurred_on" class="field-error">{{ form.errors.occurred_on }}</p>
-        </section>
 
-        <!-- Catatan -->
-        <section class="mb-4">
-            <div v-if="suggestions.length" class="no-scrollbar -mx-5 mb-2 flex gap-1.5 overflow-x-auto px-5">
+            <div v-if="suggestions.length" class="no-scrollbar -mx-5 mt-2 flex gap-1.5 overflow-x-auto px-5">
                 <button
                     v-for="s in suggestions"
                     :key="s.note"
                     type="button"
-                    class="shrink-0 rounded-full bg-sunken px-3 py-1.5 text-[13px] text-ink-2 transition active:scale-95"
+                    class="min-h-9 shrink-0 rounded-full bg-sunken px-3 text-[13px] text-ink-2 transition active:scale-95"
+                    @pointerdown.prevent
                     @click="pickSuggestion(s)"
                 >
                     {{ s.note }}
                 </button>
             </div>
-            <input
-                v-model="form.note"
-                type="text"
-                maxlength="160"
-                class="field"
-                placeholder="Catatan, misal: makan siang"
-                enterkeyhint="done"
-                @keydown.enter.prevent="submit"
-            />
+            <p v-if="form.errors.occurred_on" class="field-error">{{ form.errors.occurred_on }}</p>
             <p v-if="form.errors.note" class="field-error">{{ form.errors.note }}</p>
         </section>
 
         <template #footer>
+            <!-- Ditahan di pointerdown agar kolom catatan tidak kehilangan fokus (tata letak bergeser sebelum ketukan sampai). -->
+            <button
+                v-if="noteFocused"
+                type="button"
+                class="btn btn-primary h-12 w-full pointer:hidden"
+                :disabled="amount <= 0 || form.processing"
+                @pointerdown.prevent
+                @click="submit"
+            >
+                <Check class="size-[18px]" :stroke-width="2.4" /> {{ editing ? 'Perbarui' : 'Simpan' }}
+            </button>
             <Keypad
+                v-else
                 class="pointer:hidden"
                 :can-submit="amount > 0"
                 :processing="form.processing"
@@ -518,6 +601,17 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
         </template>
     </Sheet>
 </template>
+
+<style scoped>
+@reference '../../css/app.css';
+
+.cat {
+    @apply flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2 text-center text-tiny leading-tight text-ink-2 transition-[background-color,box-shadow,transform] duration-150 active:scale-95 pointer:hover:bg-sunken;
+}
+.cat-icon {
+    @apply inline-flex size-9 items-center justify-center rounded-full;
+}
+</style>
 
 <style>
 @keyframes shake {

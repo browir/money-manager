@@ -62,6 +62,9 @@ class BudgetAndQuickEntryTest extends TestCase
             ->where('categories.0.spent', 50000) // hanya bulan berjalan
             ->where('categories.0.uses', 3)
             ->where('noteSuggestions.0.note', 'Kopi') // tersering di depan
+            ->where('noteSuggestions.0.uses', 2)
+            ->where('noteSuggestions.0.amount', 20000) // isian terakhir, bukan yang pertama
+            ->where('noteSuggestions.0.account_id', $account->id)
             ->has('noteSuggestions', 2)
         );
     }

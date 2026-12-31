@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Support\LaxVoice;
 use App\Support\VoiceAssistant;
 use Illuminate\Http\Request;
@@ -83,23 +84,38 @@ class HandleInertiaRequests extends Middleware
                     ])
                 : [],
             // Catatan yang sering ditulis, untuk saran isian di form cepat.
-            'noteSuggestions' => fn () => $user
-                ? $user->transactions()
-                    ->whereIn('type', ['income', 'expense'])
-                    ->whereNotNull('note')->where('note', '!=', '')
-                    ->where('occurred_on', '>=', now()->subDays(180)->toDateString())
-                    ->groupBy('note', 'category_id', 'type')
-                    ->select('note', 'category_id', 'type', DB::raw('COUNT(*) AS uses'))
-                    ->orderByDesc('uses')
-                    ->limit(80)
-                    ->toBase()
-                    ->get()
-                    ->map(fn ($row) => [
-                        'note' => $row->note,
-                        'category_id' => $row->category_id,
-                        'type' => $row->type,
-                    ])
-                : [],
+            // amount & account_id = isian terakhir catatan itu (untuk "catat lagi" sekali ketuk).
+            'noteSuggestions' => fn () => $user ? $this->noteSuggestions($user) : [],
         ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function noteSuggestions(User $user): array
+    {
+        $rows = $user->transactions()
+            ->whereIn('type', ['income', 'expense'])
+            ->whereNotNull('note')->where('note', '!=', '')
+            ->where('occurred_on', '>=', now()->subDays(180)->toDateString())
+            ->groupBy('note', 'category_id', 'type')
+            ->select('note', 'category_id', 'type', DB::raw('COUNT(*) AS uses'), DB::raw('MAX(id) AS last_id'))
+            ->orderByDesc('uses')
+            ->limit(80)
+            ->toBase()
+            ->get();
+
+        $last = $user->transactions()
+            ->whereIn('id', $rows->pluck('last_id'))
+            ->toBase()
+            ->get(['id', 'amount', 'account_id'])
+            ->keyBy('id');
+
+        return $rows->map(fn ($row) => [
+            'note' => $row->note,
+            'category_id' => $row->category_id,
+            'type' => $row->type,
+            'uses' => (int) $row->uses,
+            'amount' => (int) $last[$row->last_id]->amount,
+            'account_id' => $last[$row->last_id]->account_id,
+        ])->all();
     }
 }

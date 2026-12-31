@@ -44,7 +44,7 @@
     "src": "node_modules/@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DAkn4P5r.css",
+    "file": "assets/app-CIqzhQxB.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -53,13 +53,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DTXZ7bR1.js",
+    "file": "assets/app-Be-sfUsc.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-BmmSFZai.css",
-      "assets/app-DAkn4P5r.css"
+      "assets/app-CH_iKtW-.css",
+      "assets/app-CIqzhQxB.css"
     ],
     "assets": [
       "assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2",
