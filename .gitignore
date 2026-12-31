@@ -24,3 +24,6 @@ Homestead.yaml
 Thumbs.db
 /.env.*
 !/.env.example
+
+# Peta kode Graphify (dibuat ulang dengan: graphify update .)
+/graphify-out

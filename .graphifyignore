@@ -1,0 +1,10 @@
+public/build/
+vendor/
+node_modules/
+storage/
+bootstrap/cache/
+*.sqlite
+.env*
+package-lock.json
+composer.lock
+public/voice/
