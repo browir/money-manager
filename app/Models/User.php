@@ -76,4 +76,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(Recurring::class);
     }
+
+    public function tradingAccounts(): HasMany
+    {
+        return $this->hasMany(TradingAccount::class);
+    }
+
+    public function trades(): HasMany
+    {
+        return $this->hasMany(Trade::class);
+    }
+
+    public function disciplineDays(): HasMany
+    {
+        return $this->hasMany(DisciplineDay::class);
+    }
 }

@@ -6,8 +6,11 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\RecurringController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TradeController;
+use App\Http\Controllers\TradingAccountController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +48,16 @@ Route::middleware('auth')->group(function () {
     Route::delete('/berulang/{recurring}', [RecurringController::class, 'destroy'])->name('recurring.destroy');
     Route::post('/berulang/{recurring}/catat', [RecurringController::class, 'record'])->name('recurring.record');
     Route::post('/berulang/{recurring}/lewati', [RecurringController::class, 'skip'])->name('recurring.skip');
+
+    // Trading (USD), terpisah dari akun rupiah.
+    Route::get('/trading', [TradingAccountController::class, 'index'])->name('trading.index');
+    Route::post('/trading/akun', [TradingAccountController::class, 'store'])->name('trading.accounts.store');
+    Route::put('/trading/akun/{tradingAccount}', [TradingAccountController::class, 'update'])->name('trading.accounts.update');
+    Route::delete('/trading/akun/{tradingAccount}', [TradingAccountController::class, 'destroy'])->name('trading.accounts.destroy');
+    Route::post('/trading/jurnal', [TradeController::class, 'store'])->name('trading.trades.store');
+    Route::put('/trading/jurnal/{trade}', [TradeController::class, 'update'])->name('trading.trades.update');
+    Route::delete('/trading/jurnal/{trade}', [TradeController::class, 'destroy'])->name('trading.trades.destroy');
+    Route::put('/trading/disiplin', DisciplineController::class)->name('trading.discipline');
 
     // Asisten suara (Gemini/Claude). Urai dibatasi agar biaya/kuota API tidak bocor bila ditekan berulang.
     Route::post('/asisten', [AssistantController::class, 'parse'])->middleware('throttle:20,1')->name('assistant.parse');

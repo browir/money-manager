@@ -1,6 +1,6 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Home, Layers, List, LogOut, Moon, MoreHorizontal, Plus, Repeat, Search, Settings, Sun, Wallet } from 'lucide-vue-next';
+import { Home, Layers, List, LogOut, Moon, MoreHorizontal, Plus, Repeat, Search, Settings, Sun, TrendingUp, Wallet } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 import CommandPalette from '@/components/CommandPalette.vue';
@@ -41,10 +41,11 @@ const nav = [
     { label: 'Akun', route: 'accounts.index', icon: Wallet, match: 'accounts/' },
     { label: 'Kategori', route: 'categories.index', icon: Layers, match: 'categories/' },
     { label: 'Berulang', route: 'recurring.index', icon: Repeat, match: 'recurring/' },
+    { label: 'Trading', route: 'trading.index', icon: TrendingUp, match: 'trading/' },
     { label: 'Pengaturan', route: 'settings', icon: Settings, match: 'settings/' },
 ];
-// "Lainnya" membuka sheet menu (kategori, berulang, pengaturan, tema, privasi), bukan halaman.
-const mobileNav = [nav[0], nav[1], null, nav[2], { label: 'Lainnya', more: true, icon: MoreHorizontal, match: ['settings/', 'categories/', 'recurring/'] }];
+// "Lainnya" membuka sheet menu (akun, kategori, berulang, pengaturan, tema, privasi), bukan halaman.
+const mobileNav = [nav[0], nav[1], null, nav.find((n) => n.route === 'trading.index'), { label: 'Lainnya', more: true, icon: MoreHorizontal, match: ['settings/', 'accounts/', 'categories/', 'recurring/'] }];
 
 const isActive = (item) => [].concat(item.match).some((m) => page.component.startsWith(m));
 
