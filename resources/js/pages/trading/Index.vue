@@ -125,6 +125,7 @@ const add = () => tradeSheet.value.open({ accountId: account.value.id, day: day.
                                             {{ t.side ? [t.side === 'buy' ? 'Buy' : 'Sell', t.pair].filter(Boolean).join(' ') : 'Penyesuaian saldo' }}
                                         </span>
                                         <span v-if="t.reason" class="mt-1 line-clamp-2 text-[13px] leading-snug text-muted">{{ t.reason }}</span>
+                                        <span v-if="t.evaluation" class="mt-1 line-clamp-3 text-[13px] leading-snug text-ink-2"><span class="font-medium">Evaluasi:</span> {{ t.evaluation }}</span>
                                     </span>
                                     <Usd :value="t.pnl" sign class="self-center text-[15px] font-semibold" :class="!t.side ? 'text-ink-2' : t.pnl > 0 ? 'text-pos' : t.pnl < 0 && 'text-neg'" />
                                 </button>

@@ -44,11 +44,15 @@ class TradeController extends Controller
             'pnl' => ['required', 'integer', 'between:-'.Trade::MAX.','.Trade::MAX],
             'pair' => ['nullable', 'string', 'max:20'],
             'reason' => ['nullable', 'string', 'max:500'],
+            // Loss wajib dievaluasi, profit boleh.
+            'evaluation' => [Rule::requiredIf(fn () => (int) $request->input('pnl') < 0), 'nullable', 'string', 'max:500'],
             'traded_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
         ], [
             'trading_account_id.*' => 'Pilih akun trading.',
             'pnl.*' => 'Isi nominal profit atau loss.',
             'reason.max' => 'Alasan maksimal 500 huruf.',
+            'evaluation.required' => 'Loss perlu evaluasi, singkat saja.',
+            'evaluation.max' => 'Evaluasi maksimal 500 huruf.',
             'traded_on.*' => 'Tanggal tidak valid.',
         ]);
         $data['pair'] = isset($data['pair']) ? mb_strtoupper(trim($data['pair'])) : null;

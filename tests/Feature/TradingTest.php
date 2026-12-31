@@ -33,7 +33,7 @@ class TradingTest extends TestCase
     {
         return [
             'trading_account_id' => $account, 'side' => 'sell', 'pnl' => -4550, 'pair' => ' xauusd ',
-            'reason' => 'Masuk kecepatan', 'traded_on' => now()->toDateString(), ...$data,
+            'reason' => 'Masuk kecepatan', 'evaluation' => 'Tunggu konfirmasi', 'traded_on' => now()->toDateString(), ...$data,
         ];
     }
 
@@ -103,6 +103,20 @@ class TradingTest extends TestCase
     {
         $this->makeAccount();
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->has('accounts', 0));
+    }
+
+    public function test_evaluasi_wajib_untuk_loss_opsional_untuk_profit(): void
+    {
+        $id = $this->makeAccount();
+        $this->post(route('trading.trades.store'), $this->trade($id, ['evaluation' => ' ']))->assertSessionHasErrors('evaluation');
+        $this->post(route('trading.trades.store'), $this->trade($id, ['pnl' => 5000, 'evaluation' => null]))->assertSessionHasNoErrors();
+        $this->post(route('trading.trades.store'), $this->trade($id))->assertSessionHasNoErrors();
+
+        $this->get(route('trading.index'))->assertInertia(fn (Assert $page) => $page
+            ->has('trades', 2)
+            ->where('trades.0.evaluation', 'Tunggu konfirmasi')
+            ->where('trades.1.evaluation', null)
+        );
     }
 
     public function test_validasi_jurnal(): void

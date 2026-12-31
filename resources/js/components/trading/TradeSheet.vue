@@ -24,7 +24,7 @@ const confirmDelete = ref(false);
 const showCalendar = ref(false);
 const result = ref('profit'); // profit | loss
 const amount = ref(null); // sen, selalu positif
-const form = useForm({ trading_account_id: null, side: 'buy', pnl: 0, pair: '', reason: '', traded_on: today() });
+const form = useForm({ trading_account_id: null, side: 'buy', pnl: 0, pair: '', reason: '', evaluation: '', traded_on: today() });
 
 const adjustment = computed(() => editing.value && !editing.value.side);
 // Hanya dua pair yang ditradingkan; catatan lama dengan pair lain tetap bisa dibuka apa adanya.
@@ -44,6 +44,7 @@ function open({ trade = null, accountId = null, day = null } = {}) {
     form.side = trade?.side ?? last?.side ?? 'buy';
     form.pair = trade?.pair ?? (PAIRS.includes(last?.pair) ? last.pair : PAIRS[1]);
     form.reason = trade?.reason ?? '';
+    form.evaluation = trade?.evaluation ?? '';
     form.traded_on = trade?.traded_on ?? day ?? today();
     result.value = trade && trade.pnl < 0 ? 'loss' : 'profit';
     amount.value = trade ? Math.abs(trade.pnl) : null;
@@ -54,6 +55,11 @@ defineExpose({ open });
 const done = { preserveScroll: true, preserveState: true, onSuccess: () => (isOpen.value = false) };
 function save() {
     if (amount.value == null || form.processing) return;
+    if (result.value === 'loss' && amount.value > 0 && !form.evaluation.trim()) {
+        form.setError('evaluation', 'Loss perlu evaluasi, singkat saja.');
+        document.getElementById('trade-evaluation')?.focus();
+        return;
+    }
     form.pnl = result.value === 'loss' ? -amount.value : amount.value;
     navigator.vibrate?.(8);
     if (editing.value) form.put(route('trading.trades.update', editing.value.id), done);
@@ -98,8 +104,24 @@ function destroy() {
 
             <div>
                 <label for="trade-reason" class="field-label">Alasan entry</label>
-                <textarea id="trade-reason" v-model="form.reason" rows="3" maxlength="500" class="field h-auto resize-none py-2.5 leading-snug" placeholder="Misal: retest support, tren naik" />
+                <textarea id="trade-reason" v-model="form.reason" rows="2" maxlength="500" class="field h-auto resize-none py-2.5 leading-snug" placeholder="Misal: retest support, tren naik" />
                 <p v-if="form.errors.reason" class="field-error">{{ form.errors.reason }}</p>
+            </div>
+
+            <div>
+                <label for="trade-evaluation" class="field-label">
+                    Evaluasi <span class="font-normal text-muted">({{ result === 'loss' ? 'wajib' : 'opsional' }})</span>
+                </label>
+                <textarea
+                    id="trade-evaluation"
+                    v-model="form.evaluation"
+                    rows="2"
+                    maxlength="500"
+                    class="field h-auto resize-none py-2.5 leading-snug"
+                    :placeholder="result === 'loss' ? 'Apa yang bisa diperbaiki?' : 'Apa yang perlu diulangi?'"
+                    @input="form.clearErrors('evaluation')"
+                />
+                <p v-if="form.errors.evaluation" class="field-error">{{ form.errors.evaluation }}</p>
             </div>
 
             <div class="flex gap-2">

@@ -13,7 +13,7 @@ class Trade extends Model
     /** Batas nominal (sen USD). */
     public const MAX = 99999999999;
 
-    protected $fillable = ['trading_account_id', 'side', 'pnl', 'pair', 'reason', 'traded_on'];
+    protected $fillable = ['trading_account_id', 'side', 'pnl', 'pair', 'reason', 'evaluation', 'traded_on'];
 
     protected function casts(): array
     {
@@ -38,6 +38,7 @@ class Trade extends Model
             'pnl' => $this->pnl,
             'pair' => $this->pair,
             'reason' => $this->reason,
+            'evaluation' => $this->evaluation,
             'traded_on' => $this->traded_on->toDateString(),
         ];
     }
