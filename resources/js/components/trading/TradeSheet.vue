@@ -27,11 +27,11 @@ const amount = ref(null); // sen, selalu positif
 const form = useForm({ trading_account_id: null, side: 'buy', pnl: 0, pair: '', reason: '', traded_on: today() });
 
 const adjustment = computed(() => editing.value && !editing.value.side);
-// Pair yang paling sering dipakai, jadi tombol sekali ketuk.
-const pairs = computed(() => {
-    const uses = {};
-    for (const t of props.trades) if (t.pair) uses[t.pair] = (uses[t.pair] ?? 0) + 1;
-    return Object.keys(uses).sort((a, b) => uses[b] - uses[a]).slice(0, 5);
+// Hanya dua pair yang ditradingkan; catatan lama dengan pair lain tetap bisa dibuka apa adanya.
+const PAIRS = ['NASDAQ', 'XAUUSD'];
+const pairOptions = computed(() => {
+    const old = editing.value?.pair;
+    return (old && !PAIRS.includes(old) ? [...PAIRS, old] : PAIRS).map((value) => ({ value, label: value }));
 });
 
 function open({ trade = null, accountId = null, day = null } = {}) {
@@ -42,7 +42,7 @@ function open({ trade = null, accountId = null, day = null } = {}) {
     const last = props.trades.find((t) => t.side);
     form.trading_account_id = trade?.account_id ?? accountId ?? props.accounts[0]?.id;
     form.side = trade?.side ?? last?.side ?? 'buy';
-    form.pair = trade ? (trade.pair ?? '') : (last?.pair ?? '');
+    form.pair = trade?.pair ?? (PAIRS.includes(last?.pair) ? last.pair : PAIRS[1]);
     form.reason = trade?.reason ?? '';
     form.traded_on = trade?.traded_on ?? day ?? today();
     result.value = trade && trade.pnl < 0 ? 'loss' : 'profit';
@@ -111,14 +111,10 @@ function destroy() {
                 >
                     <CalendarDays class="size-4" /> {{ dayLabel(form.traded_on) }}
                 </button>
-                <input v-model="form.pair" class="field min-w-0 flex-1 uppercase placeholder:normal-case" maxlength="20" placeholder="Pair (opsional)" aria-label="Pair" autocapitalize="characters" autocomplete="off" />
+<Segmented v-model="form.pair" :options="pairOptions" class="h-11! min-w-0 flex-1" aria-label="Pair" />
             </div>
             <CalendarPicker v-if="showCalendar" v-model="form.traded_on" @picked="showCalendar = false" />
             <p v-if="form.errors.traded_on" class="field-error">{{ form.errors.traded_on }}</p>
-            <div v-if="pairs.length > 1" class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-                <button v-for="p in pairs" :key="p" type="button" class="chip" :aria-pressed="form.pair.toUpperCase() === p" @click="form.pair = p">{{ p }}</button>
-            </div>
-
             <div v-if="accounts.length > 1" class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
                 <button v-for="a in accounts" :key="a.id" type="button" class="chip" :aria-pressed="form.trading_account_id === a.id" @click="form.trading_account_id = a.id">
                     {{ a.name }}
