@@ -1,14 +1,14 @@
 <script setup>
-import { usePrivacy } from '@/composables/usePrivacy';
+import { useTradingPrivacy } from '@/composables/useTradingPrivacy';
 import { usd, usdShort } from '@/lib/usd';
 
-/** Nominal USD (dalam sen). Ikut mode privasi seperti komponen Money. */
+/** Nominal USD (dalam sen). Disembunyikan lewat tombol mata di halaman Trading. */
 defineProps({
     value: { type: Number, default: 0 },
     sign: { type: Boolean, default: false },
     short: { type: Boolean, default: false },
 });
-const hidden = usePrivacy();
+const hidden = useTradingPrivacy();
 </script>
 
 <template>

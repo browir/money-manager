@@ -1,6 +1,6 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
-import { ArrowDownRight, ArrowUpRight, Pencil, Plus, Scale, TrendingUp } from 'lucide-vue-next';
+import { ArrowDownRight, ArrowUpRight, Eye, EyeOff, Pencil, Plus, Scale, TrendingUp } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import AccountSheet from '@/components/trading/AccountSheet.vue';
 import Discipline from '@/components/trading/Discipline.vue';
@@ -9,10 +9,15 @@ import Milestones from '@/components/trading/Milestones.vue';
 import PnlCalendar from '@/components/trading/PnlCalendar.vue';
 import TradeSheet from '@/components/trading/TradeSheet.vue';
 import Usd from '@/components/ui/Usd.vue';
+import { useShortcuts } from '@/composables/useShortcuts';
+import { toggleTradingPrivacy, useTradingPrivacy } from '@/composables/useTradingPrivacy';
 import { currentMonth, dayLabel, today } from '@/lib/dates';
 import { progress } from '@/lib/trading';
 
 const props = defineProps({ tradingAccounts: Array, trades: Array, discipline: Object });
+
+const hidden = useTradingPrivacy();
+useShortcuts({ h: toggleTradingPrivacy }); // sama seperti H di Beranda
 
 const KEY = 'sisih:trading';
 const read = () => {
@@ -76,7 +81,18 @@ const add = () => tradeSheet.value.open({ accountId: account.value.id, day: day.
 
         <section class="hero-card mb-5 p-5 md:p-7">
             <div class="flex items-start justify-between gap-3">
-                <p class="text-[13px] font-medium text-(--hero-muted)">{{ account.name }}</p>
+                <div class="-mt-1 flex min-w-0 items-center gap-1">
+                    <p class="truncate text-[13px] font-medium text-(--hero-muted)">{{ account.name }}</p>
+                    <button
+                        type="button"
+                        class="flex size-10 shrink-0 items-center justify-center rounded-full text-(--hero-muted) transition-colors hover:bg-white/10 hover:text-(--hero-fg)"
+                        :aria-label="hidden ? 'Tampilkan saldo trading' : 'Sembunyikan saldo trading'"
+                        :aria-pressed="hidden"
+                        @click="toggleTradingPrivacy"
+                    >
+                        <component :is="hidden ? EyeOff : Eye" class="size-[18px]" />
+                    </button>
+                </div>
                 <button type="button" class="hero-glass -mt-1 -mr-1 grid size-10 place-items-center rounded-full" aria-label="Ubah akun trading" @click="accountSheet.open(account)">
                     <Pencil class="size-4" />
                 </button>
