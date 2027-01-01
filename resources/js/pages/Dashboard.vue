@@ -390,7 +390,7 @@ useShortcuts({
                 </p>
             </div>
 
-            <!-- Anggaran -->
+            <!-- Anggaran: nominalnya tetap tampil walau mode privasi aktif (permintaan pemilik) -->
             <section v-if="budget" class="card p-4 max-md:order-2 md:p-5">
                 <div class="mb-3 flex items-baseline justify-between">
                     <h2 class="section-title">Anggaran</h2>
@@ -399,15 +399,15 @@ useShortcuts({
                 <template v-if="budget.left > 0">
                     <p class="text-[13px] text-muted">Jatah harian</p>
                     <p class="mt-0.5 text-[24px] font-semibold tracking-tight">
-                        <Money :value="budget.perDay" animate /><span class="text-[15px] font-medium text-muted"> /hari</span>
+                        <Money :value="budget.perDay" reveal animate /><span class="text-[15px] font-medium text-muted"> /hari</span>
                     </p>
                     <p class="mt-1 text-small text-muted">
-                        Sisa <Money :value="budget.left" class="font-medium text-ink-2" /> untuk {{ budget.daysLeft }} hari lagi
+                        Sisa <Money :value="budget.left" reveal class="font-medium text-ink-2" /> untuk {{ budget.daysLeft }} hari lagi
                     </p>
                 </template>
                 <template v-else>
                     <p class="text-[13px] text-muted">Anggaran terlampaui</p>
-                    <p class="mt-0.5 text-[24px] font-semibold tracking-tight text-neg"><Money :value="-budget.left" /></p>
+                    <p class="mt-0.5 text-[24px] font-semibold tracking-tight text-neg"><Money :value="-budget.left" reveal /></p>
                     <p class="mt-1 text-small text-muted">di atas total anggaran {{ period.thisLabel.value }}</p>
                 </template>
                 <div class="mt-4 h-2 overflow-hidden rounded-full bg-sunken" role="presentation">
@@ -418,18 +418,18 @@ useShortcuts({
                     />
                 </div>
                 <p class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small text-muted">
-                    <span>Terpakai <Money :value="budget.spent" /> dari <Money :value="budget.total" /></span>
+                    <span>Terpakai <Money :value="budget.spent" reveal /> dari <Money :value="budget.total" reveal /></span>
                     <span v-if="budget.overCount" class="rounded-full bg-neg/10 px-2 py-0.5 font-medium whitespace-nowrap text-neg">
                         {{ budget.overCount }} kategori lewat
                     </span>
                 </p>
                 <p v-if="budget.separate" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
                     <ReceiptText class="size-3.5 shrink-0" :stroke-width="2.2" />
-                    <span>Alokasi terpisah <Money :value="budget.separate" class="font-medium text-ink-2" /> · di luar jatah harian</span>
+                    <span>Alokasi terpisah <Money :value="budget.separate" reveal class="font-medium text-ink-2" /> · di luar jatah harian</span>
                 </p>
                 <p v-if="budget.urgent" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
                     <Siren class="size-3.5 shrink-0 text-neg" :stroke-width="2.2" />
-                    <span>Darurat <Money :value="budget.urgent" class="font-medium text-ink-2" /> · di luar anggaran</span>
+                    <span>Darurat <Money :value="budget.urgent" reveal class="font-medium text-ink-2" /> · di luar anggaran</span>
                 </p>
             </section>
 

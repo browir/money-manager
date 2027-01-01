@@ -503,8 +503,8 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
             </div>
             <p v-if="budgetHint" class="mt-2 text-small" :class="budgetHint.over ? 'text-neg' : 'text-muted'">
                 <template v-if="budgetHint.urgent">Darurat: tidak mengurangi anggaran bulanan</template>
-                <template v-else-if="budgetHint.over">Melebihi anggaran {{ budgetHint.name }} <Money :value="-budgetHint.left" /></template>
-                <template v-else>Sisa anggaran {{ budgetHint.name }}: <Money :value="budgetHint.left" /></template>
+                <template v-else-if="budgetHint.over">Melebihi anggaran {{ budgetHint.name }} <Money :value="-budgetHint.left" reveal /></template>
+                <template v-else>Sisa anggaran {{ budgetHint.name }}: <Money :value="budgetHint.left" reveal /></template>
                 <template v-if="budgetHint.separate"> · di luar jatah harian</template>
             </p>
         </section>

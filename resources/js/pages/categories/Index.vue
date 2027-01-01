@@ -101,7 +101,7 @@ function destroy() {
                             />
                         </span>
                         <span class="mt-1 block truncate text-small text-muted tnum">
-                            <Money :value="category.spent" /> dari <Money :value="category.budget" /><template v-if="!category.daily"> · di luar jatah harian</template>
+                            <Money :value="category.spent" reveal /> dari <Money :value="category.budget" reveal /><template v-if="!category.daily"> · di luar jatah harian</template>
                         </span>
                     </template>
                 </span>

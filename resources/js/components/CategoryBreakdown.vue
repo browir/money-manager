@@ -100,8 +100,8 @@ const percent = (share) => (share >= 0.995 ? '100' : share < 0.01 ? '<1' : Math.
                             </span>
                             <span class="mt-1 flex items-baseline justify-between gap-3 text-small tnum">
                                 <span v-if="row.budget" class="truncate" :class="row.total > row.budget ? 'text-neg' : 'text-muted'">
-                                    <template v-if="row.total > row.budget">Lewat <Money :value="row.total - row.budget" /></template>
-                                    <template v-else>Sisa <Money :value="row.budget - row.total" /></template>
+                                    <template v-if="row.total > row.budget">Lewat <Money :value="row.total - row.budget" reveal /></template>
+                                    <template v-else>Sisa <Money :value="row.budget - row.total" reveal /></template>
                                 </span>
                                 <span v-else-if="row.urgent" class="truncate text-muted">Darurat · di luar anggaran</span>
                                 <span v-else class="truncate text-muted">{{ row.count }} transaksi</span>
