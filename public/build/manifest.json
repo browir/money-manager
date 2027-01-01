@@ -53,12 +53,12 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DBvKQXTb.js",
+    "file": "assets/app-dOcbyQl_.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-CQkv8XBE.css",
+      "assets/app-BCXbkU83.css",
       "assets/app-BM0MYNRu.css"
     ],
     "assets": [

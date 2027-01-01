@@ -63,7 +63,7 @@ class HandleInertiaRequests extends Middleware
             // uses  = jumlah pemakaian 90 hari terakhir (urutan pilihan di form cepat).
             // spent = pengeluaran periode berjalan (sisa anggaran).
             // urgent = kategori darurat, pengeluarannya di luar anggaran bulanan.
-            // daily = anggarannya ikut jatah harian; tagihan punya alokasi sendiri.
+            // daily = anggarannya ikut jatah harian (bawaan); false = alokasi terpisah.
             'categories' => fn () => $user
                 ? $user->categories()
                     ->select(['id', 'name', 'type', 'icon', 'color', 'budget', 'urgent', 'daily'])

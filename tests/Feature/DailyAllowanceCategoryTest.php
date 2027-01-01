@@ -48,7 +48,7 @@ class DailyAllowanceCategoryTest extends TestCase
         $this->assertTrue($user->categories()->firstOrFail()->daily);
     }
 
-    public function test_migrasi_mengeluarkan_kategori_tagihan_yang_sudah_ada(): void
+    public function test_migrasi_mengembalikan_tagihan_ke_jatah_harian(): void
     {
         $migration = require database_path('migrations/2027_01_01_000100_add_daily_to_categories_table.php');
         $migration->down();
@@ -60,5 +60,9 @@ class DailyAllowanceCategoryTest extends TestCase
         $migration->up();
 
         $this->assertSame(['Makan & Minum'], $user->categories()->where('daily', true)->pluck('name')->all());
+
+        (require database_path('migrations/2027_01_01_000200_include_bills_in_daily_allowance.php'))->up();
+
+        $this->assertSame(0, $user->categories()->where('daily', false)->count());
     }
 }

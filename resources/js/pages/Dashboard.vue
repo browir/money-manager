@@ -95,7 +95,7 @@ const todayStat = computed(() => {
 
 /* ---- Anggaran bulan berjalan (budget & spent per kategori dari server) ----
    Kategori darurat tidak ikut: pengeluarannya tidak mengurangi anggaran bulanan.
-   Kategori di luar jatah harian (mis. tagihan) punya alokasi sendiri, jadi dihitung terpisah. */
+   Kategori yang dikeluarkan dari jatah harian punya alokasi sendiri, jadi dihitung terpisah. */
 const budget = computed(() => {
     if (!isCurrentMonth.value) return null;
     const regular = categories.value.filter((c) => c.type === 'expense' && !c.urgent);
@@ -425,7 +425,7 @@ useShortcuts({
                 </p>
                 <p v-if="budget.separate" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
                     <ReceiptText class="size-3.5 shrink-0" :stroke-width="2.2" />
-                    <span>Tagihan <Money :value="budget.separate" class="font-medium text-ink-2" /> · di luar jatah harian</span>
+                    <span>Alokasi terpisah <Money :value="budget.separate" class="font-medium text-ink-2" /> · di luar jatah harian</span>
                 </p>
                 <p v-if="budget.urgent" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
                     <Siren class="size-3.5 shrink-0 text-neg" :stroke-width="2.2" />

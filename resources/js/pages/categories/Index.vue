@@ -142,7 +142,7 @@ function destroy() {
             <label v-if="form.type === 'expense' && !form.urgent" class="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-sunken px-4 py-3">
                 <span>
                     <span class="block text-sm font-medium">Masuk jatah harian</span>
-                    <span class="block text-small text-muted">Matikan untuk tagihan dan alokasi terpisah, supaya tidak mengurangi jatah harian.</span>
+                    <span class="block text-small text-muted">Matikan jika kategori ini punya alokasi terpisah dan tidak perlu mengurangi jatah harian.</span>
                 </span>
                 <input v-model="form.daily" type="checkbox" class="size-5 accent-[var(--accent)]" />
             </label>
