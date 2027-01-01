@@ -10,13 +10,14 @@ class Category extends Model
 {
     public const TYPES = ['income', 'expense'];
 
-    protected $fillable = ['name', 'type', 'icon', 'color', 'budget', 'urgent', 'sort'];
+    protected $fillable = ['name', 'type', 'icon', 'color', 'budget', 'urgent', 'daily', 'sort'];
 
     protected function casts(): array
     {
         return [
             'budget' => 'integer',
             'urgent' => 'boolean',
+            'daily' => 'boolean',
         ];
     }
 

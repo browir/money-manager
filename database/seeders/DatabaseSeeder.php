@@ -62,7 +62,11 @@ class DatabaseSeeder extends Seeder
 
             foreach (['expense' => $expense, 'income' => $income] as $type => $items) {
                 foreach ($items as $i => [$name, $icon, $color]) {
-                    $user->categories()->create(compact('name', 'icon', 'color', 'type') + ['sort' => $i]);
+                    $user->categories()->create(compact('name', 'icon', 'color', 'type') + [
+                        'sort' => $i,
+                        // Tagihan punya alokasi sendiri, tidak mengurangi jatah harian.
+                        'daily' => ! in_array($name, ['Tagihan', 'Pulsa & Internet'], true),
+                    ]);
                 }
             }
 

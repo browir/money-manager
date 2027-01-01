@@ -63,9 +63,10 @@ class HandleInertiaRequests extends Middleware
             // uses  = jumlah pemakaian 90 hari terakhir (urutan pilihan di form cepat).
             // spent = pengeluaran periode berjalan (sisa anggaran).
             // urgent = kategori darurat, pengeluarannya di luar anggaran bulanan.
+            // daily = anggarannya ikut jatah harian; tagihan punya alokasi sendiri.
             'categories' => fn () => $user
                 ? $user->categories()
-                    ->select(['id', 'name', 'type', 'icon', 'color', 'budget', 'urgent'])
+                    ->select(['id', 'name', 'type', 'icon', 'color', 'budget', 'urgent', 'daily'])
                     ->withCount(['transactions as uses' => fn ($q) => $q->where('occurred_on', '>=', now()->subDays(90)->toDateString())])
                     ->withSum(['transactions as spent' => fn ($q) => $q->where('type', 'expense')
                         ->whereBetween('occurred_on', $period->range())], 'amount')
@@ -79,6 +80,7 @@ class HandleInertiaRequests extends Middleware
                         'color' => $c->color,
                         'budget' => $c->budget,
                         'urgent' => (bool) $c->urgent,
+                        'daily' => (bool) $c->daily,
                         'uses' => (int) $c->uses,
                         'spent' => (int) $c->spent,
                     ])

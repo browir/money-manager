@@ -58,6 +58,7 @@ class CategoryController extends Controller
             'color' => ['required', 'string', 'max:16'],
             'budget' => ['nullable', 'integer', 'min:0', 'max:999999999999'],
             'urgent' => ['sometimes', 'boolean'],
+            'daily' => ['sometimes', 'boolean'],
         ], [
             'name.required' => 'Nama kategori wajib diisi.',
             'budget.min' => 'Anggaran tidak boleh negatif.',

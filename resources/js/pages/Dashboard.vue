@@ -2,7 +2,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
 import {
-    ArrowDownLeft, ArrowDownRight, ArrowRightLeft, ArrowUpRight, Eye, EyeOff, Mic, Plus, Search, Siren, Sun,
+    ArrowDownLeft, ArrowDownRight, ArrowRightLeft, ArrowUpRight, Eye, EyeOff, Mic, Plus, ReceiptText, Search, Siren, Sun,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
@@ -94,10 +94,12 @@ const todayStat = computed(() => {
 });
 
 /* ---- Anggaran bulan berjalan (budget & spent per kategori dari server) ----
-   Kategori darurat tidak ikut: pengeluarannya tidak mengurangi anggaran bulanan. */
+   Kategori darurat tidak ikut: pengeluarannya tidak mengurangi anggaran bulanan.
+   Kategori di luar jatah harian (mis. tagihan) punya alokasi sendiri, jadi dihitung terpisah. */
 const budget = computed(() => {
     if (!isCurrentMonth.value) return null;
-    const list = categories.value.filter((c) => c.type === 'expense' && !c.urgent && c.budget);
+    const regular = categories.value.filter((c) => c.type === 'expense' && !c.urgent);
+    const list = regular.filter((c) => c.daily && c.budget);
     if (!list.length) return null;
     const total = list.reduce((s, c) => s + c.budget, 0);
     const spent = list.reduce((s, c) => s + c.spent, 0);
@@ -111,6 +113,7 @@ const budget = computed(() => {
         perDay: left > 0 ? Math.floor(left / daysLeft) : 0,
         ratio: spent / total,
         overCount: list.filter((c) => c.spent > c.budget).length,
+        separate: regular.filter((c) => !c.daily).reduce((s, c) => s + c.spent, 0),
         urgent: categories.value.filter((c) => c.urgent).reduce((s, c) => s + c.spent, 0),
     };
 });
@@ -419,6 +422,10 @@ useShortcuts({
                     <span v-if="budget.overCount" class="rounded-full bg-neg/10 px-2 py-0.5 font-medium whitespace-nowrap text-neg">
                         {{ budget.overCount }} kategori lewat
                     </span>
+                </p>
+                <p v-if="budget.separate" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
+                    <ReceiptText class="size-3.5 shrink-0" :stroke-width="2.2" />
+                    <span>Tagihan <Money :value="budget.separate" class="font-medium text-ink-2" /> · di luar jatah harian</span>
                 </p>
                 <p v-if="budget.urgent" class="mt-3 flex items-center gap-2 border-t border-line pt-3 text-small text-muted">
                     <Siren class="size-3.5 shrink-0 text-neg" :stroke-width="2.2" />

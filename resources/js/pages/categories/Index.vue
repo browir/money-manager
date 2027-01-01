@@ -22,7 +22,7 @@ const list = computed(() => categories.value.filter((c) => c.type === tab.value)
 const sheetOpen = ref(false);
 const editing = ref(null);
 const confirmDelete = ref(false);
-const form = useForm({ name: '', type: 'expense', icon: 'shapes', color: 'teal', budget: 0, urgent: false });
+const form = useForm({ name: '', type: 'expense', icon: 'shapes', color: 'teal', budget: 0, urgent: false, daily: true });
 
 /** Pemakaian anggaran bulan berjalan ("spent" dari server). */
 function budgetUse(category) {
@@ -41,6 +41,7 @@ function edit(category = null) {
     form.color = category?.color ?? 'teal';
     form.budget = category?.budget ?? 0;
     form.urgent = category?.urgent ?? false;
+    form.daily = category?.daily ?? true;
     sheetOpen.value = true;
 }
 
@@ -100,7 +101,7 @@ function destroy() {
                             />
                         </span>
                         <span class="mt-1 block truncate text-small text-muted tnum">
-                            <Money :value="category.spent" /> dari <Money :value="category.budget" />
+                            <Money :value="category.spent" /> dari <Money :value="category.budget" /><template v-if="!category.daily"> · di luar jatah harian</template>
                         </span>
                     </template>
                 </span>
@@ -136,6 +137,14 @@ function destroy() {
                     <span class="block text-small text-muted">Pengeluaran tak terduga. Tetap tercatat, tapi tidak mengurangi anggaran bulanan.</span>
                 </span>
                 <input v-model="form.urgent" type="checkbox" class="size-5 accent-[var(--accent)]" />
+            </label>
+
+            <label v-if="form.type === 'expense' && !form.urgent" class="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-sunken px-4 py-3">
+                <span>
+                    <span class="block text-sm font-medium">Masuk jatah harian</span>
+                    <span class="block text-small text-muted">Matikan untuk tagihan dan alokasi terpisah, supaya tidak mengurangi jatah harian.</span>
+                </span>
+                <input v-model="form.daily" type="checkbox" class="size-5 accent-[var(--accent)]" />
             </label>
 
             <div v-if="form.type === 'expense' && !form.urgent">

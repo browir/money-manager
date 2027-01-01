@@ -131,7 +131,7 @@ const budgetHint = computed(() => {
     const e = editing.value;
     const already = e && e.type === 'expense' && e.category_id === c.id && inCurrentPeriod(e.occurred_on) ? e.amount : 0;
     const left = c.budget - (c.spent - already) - amount.value;
-    return { name: c.name, left, over: left < 0 };
+    return { name: c.name, separate: !c.daily, left, over: left < 0 };
 });
 const targetAccounts = computed(() => activeAccounts.value.filter((a) => a.id !== form.account_id));
 
@@ -505,6 +505,7 @@ const amountTone = computed(() => ({ income: 'text-pos', transfer: 'text-ink-2' 
                 <template v-if="budgetHint.urgent">Darurat: tidak mengurangi anggaran bulanan</template>
                 <template v-else-if="budgetHint.over">Melebihi anggaran {{ budgetHint.name }} <Money :value="-budgetHint.left" /></template>
                 <template v-else>Sisa anggaran {{ budgetHint.name }}: <Money :value="budgetHint.left" /></template>
+                <template v-if="budgetHint.separate"> · di luar jatah harian</template>
             </p>
         </section>
 
